@@ -1,0 +1,11 @@
+/* Only apply these classes to dedicated wrappers, not existing app cards. */
+.jm-reorder { position: relative; isolation: isolate; }
+.jm-reorder > [data-motion-id] {
+  position: absolute; inset-inline: 0; top: 0;
+  height: var(--jm-row-height, 86px); box-sizing: border-box;
+}
+.jm-reorder [data-motion-handle] { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.jm-reorder > .jm-dragging { cursor: grabbing; will-change: transform; }
+.jm-reorder > .jm-settling { will-change: transform; }
+.jm-reorder > [data-motion-id].jm-dragging,
+.jm-reorder > [data-motion-id].jm-dragging * { cursor: grabbing; -webkit-touch-callout: none; }

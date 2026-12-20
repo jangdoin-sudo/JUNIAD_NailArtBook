@@ -1,0 +1,230 @@
+@import './sdk/beauty/beauty.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+.beauty {
+  min-height: 100vh;
+  --app-top-safe-area: max(58px, calc(env(safe-area-inset-top, 0px) + 12px));
+  --motion-stiffness: 380;
+  --motion-damping: 32;
+  --motion-mass: 0.8;
+  --motion-duration: 260ms;
+  --motion-press-scale: 0.96;
+  --motion-ease: cubic-bezier(.18, .9, .24, 1.08);
+}
+
+.beauty button,
+.beauty input,
+.beauty select,
+.beauty textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.beauty button,
+.beauty [role='tab'],
+.beauty .motion-pressable {
+  transform: translateZ(0);
+  transition:
+    transform var(--motion-duration) var(--motion-ease),
+    opacity 140ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.beauty button:active,
+.beauty [role='tab']:active,
+.beauty .motion-pressable:active {
+  transform: scale(var(--motion-press-scale));
+}
+
+.motion-screen {
+  will-change: transform, opacity;
+  animation: motion-screen-in var(--motion-duration) var(--motion-ease) both;
+}
+
+.art-motion-row {
+  position: relative;
+}
+
+.art-motion-row > .art-motion-card {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.jm-reorder > .jm-dragging .art-motion-card {
+  box-shadow: 0 12px 28px #0003;
+}
+
+@keyframes motion-screen-in {
+  from {
+    opacity: 0.86;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beauty *,
+  .beauty *::before,
+  .beauty *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+::view-transition-old(root) {
+  animation-duration: var(--motion-duration, 260ms);
+}
+
+::view-transition-new(root) {
+  animation-duration: var(--motion-duration, 260ms);
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--motion-duration, 260ms);
+  animation-timing-function: var(--motion-ease, cubic-bezier(.18, .9, .24, 1.08));
+}
+
+.beauty [data-edit-id] {
+  scroll-margin: 16px;
+}
+
+.beauty[data-theme='rose'] {
+  --surface: #fffaf8;
+  --card: #fff;
+  --text: #32282b;
+  --muted: #88767b;
+  --accent: #af6175;
+  --accent-soft: #f9e7e9;
+  --border: #eee1df;
+  --radius: 16px;
+}
+
+.beauty[data-theme='sage'] {
+  --surface: #f6f8f3;
+  --card: #fff;
+  --text: #293a33;
+  --muted: #708177;
+  --accent: #527a67;
+  --accent-soft: #e3efdf;
+  --border: #dce6db;
+  --radius: 14px;
+}
+
+.beauty[data-theme='luxe'] {
+  --surface: #231e20;
+  --card: #30292b;
+  --text: #f8eee4;
+  --muted: #b6a6a2;
+  --accent: #c6a577;
+  --accent-soft: #493d33;
+  --border: #514245;
+  --radius: 12px;
+}
+
+.beauty[data-theme='lilac'] {
+  --surface: #fcf9ff;
+  --card: #fff;
+  --text: #352a46;
+  --muted: #887b99;
+  --accent: #8864b0;
+  --accent-soft: #f0e7fc;
+  --border: #e9def2;
+  --radius: 18px;
+}
+
+.beauty .beauty-surface {
+  background: var(--surface) !important;
+  color: var(--text);
+}
+
+.beauty .beauty-card {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
+  border-radius: var(--radius) !important;
+}
+
+.beauty .beauty-accent {
+  color: var(--accent) !important;
+}
+
+.beauty .beauty-accent-bg {
+  background: var(--accent) !important;
+}
+
+.beauty[data-theme] [class~='bg-white'] {
+  background-color: var(--card) !important;
+  border-color: var(--border);
+}
+
+.beauty[data-theme] [class~='text-stone-900'],
+.beauty[data-theme] [class~='text-stone-800'],
+.beauty[data-theme] [class~='text-stone-700'] {
+  color: var(--text) !important;
+}
+
+.beauty[data-theme] [class*='text-stone-5'],
+.beauty[data-theme] [class*='text-stone-4'] {
+  color: var(--muted) !important;
+}
+
+.beauty[data-theme] button[class*='bg-stone-900'] {
+  background-color: var(--text) !important;
+}
+
+.beauty[data-theme] [class*='rose-400'],
+.beauty[data-theme] [class*='rose-500'],
+.beauty[data-theme] [class*='rose-600'] {
+  color: var(--accent);
+}
+
+.beauty[data-theme] button[class*='bg-rose-'],
+.beauty[data-theme] [class*='bg-rose-500'] {
+  background-color: var(--accent) !important;
+}
+
+.beauty .safe-bottom-nav {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+.beauty .app-safe-shell {
+  padding-top: var(--app-top-safe-area);
+}
+
+.beauty .app-safe-sticky-header {
+  top: 0;
+  padding-top: calc(0.75rem + var(--app-top-safe-area));
+}
+
+.beauty .app-safe-toast {
+  top: calc(1rem + var(--app-top-safe-area));
+}
+
+@media (max-width: 359px) {
+  .beauty .mobile-padding {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}

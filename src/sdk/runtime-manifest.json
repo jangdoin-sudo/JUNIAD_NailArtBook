@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "name": "JUNIAD Nail Artbook Runtime SDK",
+  "modules": [
+    {
+      "id": "juniad.motion.reorder",
+      "version": "0.1.0",
+      "category": "motion",
+      "entry": "src/sdk/motion/reorder/index.ts",
+      "style": "src/sdk/motion/reorder/reorder.css",
+      "production": true
+    },
+    {
+      "id": "juniad.beauty.theme",
+      "version": "0.1.0",
+      "category": "ui",
+      "entry": "src/sdk/beauty/beauty.css",
+      "production": true
+    }
+  ]
+}
