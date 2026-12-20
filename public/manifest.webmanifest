@@ -1,0 +1,26 @@
+{
+  "name": "JUNIAD Nail Artbook",
+  "short_name": "Nail Artbook",
+  "description": "네일 아트, 샵, 매출을 관리하는 JUNIAD 네일 아트북",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fffaf8",
+  "theme_color": "#af6175",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icons/icon-192-v3.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-v3.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

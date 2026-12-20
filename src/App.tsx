@@ -852,12 +852,41 @@ export default function App() {
   }, []);
 
   const [isBackupWorking, setIsBackupWorking] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const albumInputRef = useRef(null);
   const designAlbumRef = useRef(null);
   const zipInputRef = useRef(null);
   const artListRef = useRef<HTMLDivElement | null>(null);
   const reorderControllerRef = useRef<ReorderController | null>(null);
   const reorderCommitRef = useRef<(ids: string[]) => Promise<void>>(async () => {});
+
+  useEffect(() => {
+    const onInstallPrompt = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+      setShowInstallGuide(false);
+    };
+    window.addEventListener('beforeinstallprompt', onInstallPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onInstallPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const installApp = async () => {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+      setInstallPrompt(null);
+      return;
+    }
+    setShowInstallGuide(true);
+  };
 
   // Load all data from IndexedDB
   const loadAll = useCallback(async () => {
@@ -1282,7 +1311,7 @@ export default function App() {
       handleSelector: '[data-motion-handle]',
       allowLongPress: true,
       longPressDelay: 350,
-      longPressSelector: '[data-motion-longpress]',
+      longPressSelector: '[data-motion-item]',
       onCommit: (ids) => void reorderCommitRef.current(ids),
     });
     reorderControllerRef.current = controller;
@@ -1742,18 +1771,16 @@ export default function App() {
 
           <div>
             {/* Header */}
-            <div className="pt-6 pb-5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-300 to-rose-400 flex items-center justify-center shadow-md">
-                  <Sparkles className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h1 className="text-xl font-extrabold tracking-tight text-stone-900">
-                    네일 아트북
-                  </h1>
-                  <p className="text-xs text-stone-500">관리할 샵을 선택하거나 추가하세요</p>
-                </div>
-              </div>
+            <div className="pt-6 pb-6 flex flex-col items-center text-center">
+              <img
+                src={`${import.meta.env.BASE_URL}assets/branding/nail-artbook-icon-v2.svg`}
+                alt="네일 아트북"
+                className="w-[84px] h-[84px] rounded-[24px] shadow-md"
+              />
+              <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 mt-3">
+                네일 아트북
+              </h1>
+              <p className="text-xs text-stone-500 mt-1">관리할 샵을 선택하거나 추가하세요</p>
             </div>
 
             {shops.length === 0 ? (
@@ -2488,24 +2515,26 @@ export default function App() {
                 />
               </div>
 
-              <div
-                className="flex items-center gap-2 overflow-x-auto pb-1"
-                {...editObject({ id: 'art.filters', kind: 'panel' })}
-              >
-                {monthOptions.map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setSelectedMonth(m)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
-                      selectedMonth === m
-                        ? 'bg-stone-900 text-white'
-                        : 'bg-white text-stone-600 border border-stone-200/80'
-                    }`}
-                  >
-                    {m === 'ALL' ? '전체 월' : m}
-                  </button>
-                ))}
-              </div>
+              {activeTab !== 'favorites' && (
+                <div
+                  className="flex items-center gap-2 overflow-x-auto pb-1"
+                  {...editObject({ id: 'art.filters', kind: 'panel' })}
+                >
+                  {monthOptions.map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => setSelectedMonth(m)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                        selectedMonth === m
+                          ? 'bg-stone-900 text-white'
+                          : 'bg-white text-stone-600 border border-stone-200/80'
+                      }`}
+                    >
+                      {m === 'ALL' ? '전체 월' : m}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {filteredSets.length === 0 ? (
                 <div className="bg-white rounded-3xl p-8 text-center border border-dashed border-stone-300 mt-4">
@@ -2531,7 +2560,12 @@ export default function App() {
                   className={`flex flex-col ${activeTab === 'favorites' ? 'gap-2.5' : 'gap-3.5'}`}
                 >
                   {filteredSets.map((item) => (
-                    <div key={item.id} data-motion-id={item.id} className="art-motion-row">
+                    <div
+                      key={item.id}
+                      data-motion-id={item.id}
+                      data-motion-item={canReorderSets ? 'true' : undefined}
+                      className="art-motion-row"
+                    >
                       <div
                         data-art-card-id={item.id}
                         onClick={() => openArtDetail(item.id)}
@@ -2567,7 +2601,6 @@ export default function App() {
                           </button>
                         )}
                         <div
-                          data-motion-longpress={canReorderSets ? 'true' : undefined}
                           className={`bg-stone-100 relative overflow-hidden ${
                             activeTab === 'favorites' ? 'w-[130px] shrink-0' : 'w-full'
                           }`}
@@ -2576,6 +2609,8 @@ export default function App() {
                             <img
                               src={item.image}
                               alt={item.title}
+                              draggable={false}
+                              onContextMenu={(event) => event.preventDefault()}
                               style={{
                                 viewTransitionName: `art-image-${item.id}`,
                               }}
@@ -2875,6 +2910,23 @@ export default function App() {
                 <p className="text-[11px] text-stone-400">
                   파일명: {sanitizeFileName(activeShop.name)}_네일아트북_백업_YYYYMMDD.zip
                 </p>
+              </div>
+
+              <div className="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <Sparkles className="w-4 h-4 text-rose-400" />
+                  <h2 className="text-sm font-bold text-stone-900">홈 화면에 추가</h2>
+                </div>
+                <p className="text-xs text-stone-500 leading-relaxed">
+                  네일 아트북을 앱처럼 전체화면으로 실행하고 언제든 빠르게 열 수 있습니다.
+                </p>
+                <button
+                  onClick={installApp}
+                  className="b-pink-action w-full mt-3 py-3 rounded-xl border text-sm font-bold flex items-center justify-center gap-2"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  홈 화면에 추가
+                </button>
               </div>
 
               <p className="text-center text-[11px] text-stone-400 py-2">
@@ -3380,6 +3432,35 @@ export default function App() {
         )}
 
         {/* -------------------- [CONFIRM MODAL] -------------------- */}
+        {showInstallGuide && (
+          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end justify-center">
+            <div className="w-full max-w-[480px] bg-[#FAF7F5] rounded-t-3xl p-5 shadow-2xl">
+              <div className="flex flex-col items-center text-center">
+                <img
+                  src={`${import.meta.env.BASE_URL}icons/apple-touch-icon-v3.png`}
+                  alt="Nail Artbook 앱 아이콘"
+                  className="w-[84px] h-[84px] rounded-[24px] shadow-md"
+                />
+                <h2 className="text-xl font-extrabold text-stone-900 mt-4">네일 아트북</h2>
+                <p className="text-xs text-stone-500 mt-1">
+                  홈 화면에 추가하여 앱처럼 사용하세요.
+                </p>
+              </div>
+              <ol className="mt-4 flex flex-col gap-2 text-sm text-stone-700">
+                <li>1. iPhone Safari 하단의 공유 버튼을 누릅니다.</li>
+                <li>2. 메뉴에서 <strong>홈 화면에 추가</strong>를 선택합니다.</li>
+                <li>3. 오른쪽 위 <strong>추가</strong>를 누르면 완료됩니다.</li>
+              </ol>
+              <button
+                onClick={() => setShowInstallGuide(false)}
+                className="b-pink-action w-full mt-4 py-3 rounded-xl border text-sm font-bold"
+              >
+                확인
+              </button>
+            </div>
+          </div>
+        )}
+
         {confirmState.open && (
           <div className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-5">
             <div className="w-full max-w-[340px] bg-white rounded-3xl p-5 shadow-2xl">

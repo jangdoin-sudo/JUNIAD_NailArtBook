@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Rose Book</title><desc id="desc">Rose-colored nail design album with a polished nail on the cover.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE8E4"/><stop offset="1" stop-color="#E9B5BD"/></linearGradient><linearGradient id="cover" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B95D74"/><stop offset="1" stop-color="#85364F"/></linearGradient><linearGradient id="nail" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE5D9"/><stop offset="1" stop-color="#F0A3B1"/></linearGradient><linearGradient id="page" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFBF3"/><stop offset="1" stop-color="#EACED0"/></linearGradient></defs>
+<rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="white" stroke-opacity=".20" stroke-width="2"/>
+
+<g transform="rotate(-8 256 256)">
+<rect x="121" y="112" width="280" height="315" rx="32" fill="#79344C" opacity=".12"/>
+<rect x="112" y="101" width="280" height="318" rx="30" fill="#7B344D"/>
+<path d="M140 382 H390 V397 Q390 414 374 414 H142 Q121 414 121 399 Q121 382 140 382Z" fill="url(#page)"/>
+<path d="M144 397H376" stroke="#CBADB1" stroke-width="3" stroke-linecap="round"/>
+<rect x="106" y="87" width="280" height="309" rx="29" fill="url(#cover)"/>
+<path d="M145 88 V395" stroke="#6D2742" stroke-opacity=".45" stroke-width="5"/>
+<path d="M151 99 V383" stroke="#FFE0DF" stroke-opacity=".32" stroke-width="2"/>
+<rect x="171" y="116" width="186" height="248" rx="17" fill="none" stroke="#F9CED1" stroke-opacity=".65" stroke-width="2"/>
+<g transform="translate(265 225) rotate(0)"><path d="M-46.0 -42.84 Q-46.0 -76.5 0 -76.5 Q46.0 -76.5 46.0 -42.84 L39.56 42.84 Q36.800000000000004 76.5 0 76.5 Q-36.800000000000004 76.5 -39.56 42.84Z" fill="url(#nail)" stroke="none" stroke-width="3"/><path d="M-24.840000000000003 -38.25 Q-27.599999999999998 -58.14 -8.28 -59.67" stroke="#fff" stroke-opacity=".66" stroke-width="6" stroke-linecap="round" fill="none"/></g><path d="M 318 144 Q 320 164 341 167 Q 320 170 318 190 Q 316 170 295 167 Q 316 164 318 144Z" fill="#FFF3DD"/><path d="M 207 258 Q 209 267 219 270 Q 209 273 207 282 Q 205 273 195 270 Q 205 267 207 258Z" fill="#FFE7D6"/>
+<path d="M220 328 H308" stroke="#FFE2D9" stroke-width="5" stroke-linecap="round"/>
+<path d="M242 341 H286" stroke="#FFE2D9" stroke-opacity=".62" stroke-width="3" stroke-linecap="round"/>
+<path d="M337 87 V140 L350 130 L363 140 V87Z" fill="#F7D2A1"/>
+</g>
+</svg>
