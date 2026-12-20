@@ -100,6 +100,7 @@ export function mountReorder(list,config={}){
   }
   const clearPending=()=>{if(pending){win.clearTimeout(pending.timer);pending=null;}};
   const down=e=>{
+    if(e.pointerType==='touch'&&opts.allowLongPress&&e.target?.closest?.(longPressSelector))return;
     const direct=itemFromEvent(e);
     if(direct){start(e,direct.id,direct.handle);return;}
     if(!opts.allowLongPress||!e.isPrimary||e.button!==0||e.target?.closest?.('button,a,input,textarea,select'))return;
@@ -126,6 +127,42 @@ export function mountReorder(list,config={}){
     active.clientY=e.clientY;update();finish();suppressClick=true;win.setTimeout(()=>{suppressClick=false},0);
   };
   const cancel=e=>{if(pending?.pointerId===e.pointerId)clearPending();if(active?.pointerId===e.pointerId)finish(true,e.type);};
+  const touchStart=e=>{
+    if(!opts.allowLongPress||e.touches.length!==1||e.target?.closest?.('button,a,input,textarea,select'))return;
+    if(!e.target?.closest?.(longPressSelector))return;
+    const hit=itemFromEvent({target:e.target},true);if(!hit)return;
+    const touch=e.touches[0];
+    pending={pointerId:'touch-'+touch.identifier,id:hit.id,handle:hit.handle,startX:touch.clientX,startY:touch.clientY,event:{button:0,isPrimary:true,pointerId:'touch-'+touch.identifier,clientY:touch.clientY,preventDefault(){}},timer:0};
+    pending.timer=win.setTimeout(()=>{
+      if(!pending||pending.pointerId!=='touch-'+touch.identifier)return;
+      const next=pending;pending=null;
+      start(next.event,next.id,next.handle);
+      if(active){active.clientY=touch.clientY;win.navigator.vibrate?.(20);update();request();}
+    },Math.max(0,opts.longPressDelay??350));
+  };
+  const touchMove=e=>{
+    const touch=[...e.touches].find(item=>pending?.pointerId==='touch-'+item.identifier||active?.pointerId==='touch-'+item.identifier);
+    if(!touch)return;
+    if(pending){
+      if(Math.abs(touch.clientX-pending.startX)>8||Math.abs(touch.clientY-pending.startY)>8)clearPending();
+      return;
+    }
+    if(!active)return;
+    e.preventDefault();active.clientY=touch.clientY;update();request();
+  };
+  const touchEnd=e=>{
+    const touch=[...e.changedTouches].find(item=>pending?.pointerId==='touch-'+item.identifier||active?.pointerId==='touch-'+item.identifier);
+    if(!touch)return;
+    if(pending){clearPending();return;}
+    if(!active)return;
+    active.clientY=touch.clientY;update();finish();suppressClick=true;win.setTimeout(()=>{suppressClick=false},0);
+  };
+  const touchCancel=e=>{
+    const touch=[...e.changedTouches].find(item=>pending?.pointerId==='touch-'+item.identifier||active?.pointerId==='touch-'+item.identifier);
+    if(!touch)return;
+    if(pending)clearPending();
+    else if(active)finish(true,'touchcancel');
+  };
   const click=e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();}};
   const blur=()=>finish(true,'blur');
   const key=e=>{
@@ -138,12 +175,12 @@ export function mountReorder(list,config={}){
     emit('onPreview',clone(),{id:hit.id,swaps:[{id:hit.id,from:i,to:next}]});emit('onCommit',clone(),{id:hit.id,reason:'keyboard'});request();
   };
   const scroll=()=>{if(active){update();request();}};
-  const listeners=[[list,'pointerdown',down],[win,'pointermove',move],[win,'pointerup',up],[win,'pointercancel',cancel],[list,'lostpointercapture',cancel],[list,'click',click],[win,'blur',blur],[win,'keydown',key],[scroller,'scroll',scroll],[win,'resize',scroll]];
-  sync(config.ids);list.style.setProperty('--jm-row-height',opts.rowHeight+'px');listeners.forEach(([target,event,fn])=>target?.addEventListener(event,fn,event==='click'?true:undefined));
+  const listeners=[[list,'pointerdown',down],[win,'pointermove',move],[win,'pointerup',up],[win,'pointercancel',cancel],[list,'touchstart',touchStart, {passive:true}],[win,'touchmove',touchMove,{passive:false}],[win,'touchend',touchEnd,{passive:false}],[win,'touchcancel',touchCancel,{passive:false}],[list,'lostpointercapture',cancel],[list,'click',click],[win,'blur',blur],[win,'keydown',key],[scroller,'scroll',scroll],[win,'resize',scroll]];
+  sync(config.ids);list.style.setProperty('--jm-row-height',opts.rowHeight+'px');listeners.forEach(([target,event,fn,options])=>target?.addEventListener(event,fn,options??(event==='click'?true:undefined)));
   return {
     sync,
     getOrder:clone,getCommittedOrder:()=>committed.slice(),
     cancel:()=>finish(true,'api'),
-    destroy(){if(disposed)return;clearPending();finish(true,'destroy');disposed=true;if(raf)win.cancelAnimationFrame(raf);listeners.forEach(([target,event,fn])=>target?.removeEventListener(event,fn,event==='click'?true:undefined));nodes.forEach(restore);nodes.clear();list.style.height=originalListHeight;if(originalRowHeight)list.style.setProperty('--jm-row-height',originalRowHeight,originalRowPriority);else list.style.removeProperty('--jm-row-height');},
+    destroy(){if(disposed)return;clearPending();finish(true,'destroy');disposed=true;if(raf)win.cancelAnimationFrame(raf);listeners.forEach(([target,event,fn,options])=>target?.removeEventListener(event,fn,options??(event==='click'?true:undefined)));nodes.forEach(restore);nodes.clear();list.style.height=originalListHeight;if(originalRowHeight)list.style.setProperty('--jm-row-height',originalRowHeight,originalRowPriority);else list.style.removeProperty('--jm-row-height');},
   };
 }
